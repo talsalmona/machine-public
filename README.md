@@ -23,7 +23,12 @@ the Mac still matches it.
   - **settings drift**: it reads back every `defaults write` in `macos.sh` and lists the ones macOS no longer has
   - dotfile links, toolchains, projects, sign-ins, FileVault, firewall, Touch ID for sudo
   - current load (CPU, memory pressure, swap, disk)
-- **A daily doctor run** (LaunchAgent) writes `~/Library/Logs/mac-doctor.log` and shows a notification only when a check fails.
+  - with `--full`: pending macOS updates, and Homebrew packages with known vulnerabilities that a released version fixes
+    (Homebrew's built-in `brew vulns`, which asks OSV.dev; apps aren't covered, they update themselves)
+- **A version history.** `versions.txt` lists everything installed with its version, and is committed whenever it changes.
+  When a supply-chain attack or vulnerability is announced, `git log -p versions.txt` shows whether your Mac had the
+  affected version, and from when to when. (A Brewfile can't pin versions, and most apps update themselves anyway.)
+- **A daily doctor run** (LaunchAgent) records versions, runs `mac doctor --full`, writes `~/Library/Logs/mac-doctor.log` and shows a notification only when a check fails.
 - **gitleaks** runs as a pre-commit hook, so a token never lands in the repo.
 - **Your own values stay out of git**: emails, project names, Dock apps and Chrome accounts go in `machine.local`.
   Facts about your Mac and projects that Claude should know go in `CLAUDE.local.md`. Both are git-ignored.
@@ -43,7 +48,8 @@ the Mac still matches it.
 | `.claude/skills/` | add-app, remove-app, change-setting, new-theme, diagnose-load |
 | `scripts/doctor.sh` | `mac doctor`. Personal checks go in `scripts/doctor.local.sh` (see the `.example`) |
 | `scripts/settings_check.py` | Used by doctor: compares `macos.sh` with what macOS reports |
-| `scripts/doctor-daily.sh` | Daily doctor run from the LaunchAgent `local.machine.doctor`; notifies on failure |
+| `scripts/versions.sh` | Writes `versions.txt`: every Homebrew formula and cask, app and toolchain with its version. `mac update` and the daily run commit it when it changes |
+| `scripts/doctor-daily.sh` | Daily run from the LaunchAgent `local.machine.doctor`: records versions, runs `mac doctor --full`, notifies on failure |
 | `scripts/load.py` | `mac load`: why the Mac is slow right now (CPU, memory, swap, disk, heat), with likely cause and fix |
 | `scripts/link.sh` | Symlinks `dotfiles/`, merges Claude Code's `settings.json` (Claude rewrites that file), installs LaunchAgents |
 | `scripts/toolchains.sh` | Node LTS (fnm), Python (uv, default `python3`), Rust stable (rustup) |
@@ -105,11 +111,11 @@ Some things need a person: making Chrome the default browser, signing in to apps
 | Command | What it does |
 |---|---|
 | `mac` / `mac -c` / `mac "prompt"` | Claude Code session in ~/machine (new / continue / start with a prompt). Also Spotlight → "Mac" |
-| `mac update` | Update everything: pull this repo, re-link dotfiles, Homebrew, Rust, Node LTS, Python, Claude Code; list macOS updates |
+| `mac update` | Update everything: pull this repo, re-link dotfiles, Homebrew, Rust, Node LTS, Python, Claude Code; list macOS updates; record versions |
 | `mac theme [name]` | Switch theme everywhere: tokyo-night, catppuccin-mocha, catppuccin-latte, gruvbox, rose-pine, nord |
 | `mac settings` / `mac link` / `mac log` | Re-apply macos.sh / re-link dotfiles / show recent changes |
 | `mac load [--deep]` | Why is the Mac slow, with processes grouped (Claude sessions, Rust builds, Chrome...). `--deep` also measures what fills the disk |
-| `mac doctor [--full]` | Check this Mac against the repo. `--full` also lists pending macOS updates |
+| `mac doctor [--full]` | Check this Mac against the repo. `--full` also lists pending macOS updates and fixable known vulnerabilities |
 
 ## Notes
 

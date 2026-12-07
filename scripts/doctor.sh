@@ -1,7 +1,7 @@
 #!/bin/zsh
 # mac doctor: check that this Mac matches ~/machine. Read-only. Exit 1 if anything FAILs.
 #   mac doctor          everything except the slow macOS update check
-#   mac doctor --full   also ask Apple for pending updates
+#   mac doctor --full   also ask Apple for pending updates, and check Homebrew packages for known vulnerabilities
 set -u
 M=~/machine
 [ -z "${HOMEBREW_PREFIX:-}" ] && eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -137,6 +137,18 @@ if [ "${1:-}" = "--full" ]; then
   cur=$(sw_vers -productVersion | cut -d. -f1)
   pend=$(print -r -- "$up" | grep -v -E "^macOS [^0-9]*$((cur+1))\.|^macOS $((cur+1))\." | grep . )
   if [ -z "$pend" ]; then ok "no pending macOS updates"; else warn "pending updates: ${pend//$'\n'/, }" "softwareupdate -i <label> (restart needed for macOS)"; fi
+
+  # Known vulnerabilities (OSV.dev, through Homebrew's built-in `brew vulns`; sends package names and versions to OSV).
+  # Only ones with a released fix count: those an update can solve. Apps (casks) aren't covered; they update themselves.
+  # versions.txt's git history answers "did this Mac ever have version X, and when".
+  # brew vulns exits 1 when it finds something, so "did it run" comes from its JSON, not its exit code
+  vj=$(brew vulns --deps --brewfile=$M/Brewfile --fix-available --json 2>/dev/null)
+  if print -r -- "$vj" | jq -e '.checked' >/dev/null 2>&1; then
+    vl=$(print -r -- "$vj" | jq -r '[.findings[] | "\(.formula) \(.version)"] | join(", ")' 2>/dev/null)
+    vn=$(print -r -- "$vj" | jq '[.findings[].vulnerabilities[]] | length' 2>/dev/null)
+    if [ "${vn:-0}" = 0 ]; then ok "no known vulnerabilities with a released fix ($(print -r -- "$vj" | jq .checked) Homebrew packages)"
+    else warn "known vulnerabilities with a released fix: $vn in $vl" "mac update  (details: brew vulns --deps --brewfile=~/machine/Brewfile --fix-available)"; fi
+  else warn "vulnerability check did not run (offline?)" "brew vulns --deps --brewfile=~/machine/Brewfile"; fi
 fi
 
 print

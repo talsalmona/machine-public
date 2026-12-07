@@ -2,7 +2,7 @@
 # mac: manage this Mac (~/machine).
 #   mac                      Claude Code session in ~/machine
 #   mac -c | "prompt" ...    anything not a subcommand is passed to claude
-#   mac update               update everything
+#   mac update               update everything, then record versions in versions.txt
 #   mac theme [name]         switch theme everywhere (no name: pick one)
 #   mac settings             re-apply macos.sh
 #   mac link                 re-link dotfiles
@@ -27,6 +27,7 @@ cmd_update() {
   say "Python (uv)";            uv python upgrade 2>/dev/null || uv python install --default
   say "Claude Code";            claude update 2>&1 | tail -1
   say "macOS updates available"; softwareupdate -l 2>&1 | grep -E '^\s*\*' || echo "none"
+  say "Record versions";        $M/scripts/versions.sh --commit
   say "Done"
 }
 

@@ -22,6 +22,7 @@ system or app config changes are made through Claude Code sessions and recorded 
 - bin/mac: the `mac` command. `mac doctor` checks the Mac against this repo (also runs daily from the LaunchAgent local.machine.doctor, log in ~/Library/Logs/mac-doctor.log); `mac load` (scripts/load.py) explains a slow Mac (skill: diagnose-load)
 - dotfiles/cargo/config.toml: global cargo settings (half the cores per build, sccache, light debug info). They apply to every Rust project here
 - machine.local / CLAUDE.local.md: this Mac's own values and facts (copied from the .example files)
+- versions.txt: installed versions, written and committed by scripts/versions.sh (mac update, daily job). After a security announcement, `git log -p versions.txt` shows whether and when this Mac had the affected version
 - CHANGELOG.md: history of changes
 
 @CLAUDE.local.md

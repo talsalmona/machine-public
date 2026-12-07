@@ -1,7 +1,7 @@
 <!-- CLAUDE.local.md: facts about this Mac and your projects, for Claude only. Git ignores it.
      cp CLAUDE.local.md.example CLAUDE.local.md, then edit. CLAUDE.md imports it. -->
 ## Machine
-- MacBook Pro, Apple M-series: N cores, N GB RAM. macOS 26
+- MacBook Pro, Apple M-series: N cores, N GB RAM. macOS 27 (exact version: versions.txt)
 - Dev stack: Node.js, Python, Rust. Terminal: Ghostty + tmux. Browser: Chrome. No GUI editor.
 
 ## Decisions

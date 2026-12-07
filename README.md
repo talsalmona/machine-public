@@ -1,11 +1,14 @@
 # machine: a Mac that Claude Code manages
 
-An opinionated macOS setup in the spirit of [Omarchy](https://omarchy.org), with one difference: you don't run the scripts
-and hand-edit configs yourself. **Every change to the Mac goes through a Claude Code session**, and Claude records it here.
+An opinionated macOS setup in the spirit of [Omarchy](https://omarchy.org), DHH's "malleable OS for the age of agents".
+Omarchy gives your coding agent the tools and skills to understand, fix and shape a whole Linux system. A Mac can't be
+re-shipped as a distro, so here this repo plays that part: **every change to the Mac goes through a Claude Code session,
+and every change lands in git.**
 
 You say "install Postgres", "turn off autocorrect" or "why is my Mac so slow?". Claude makes the change the reproducible
-way (Brewfile, `defaults write`, a dotfile), verifies it, logs it in `CHANGELOG.md`, commits and pushes.
-The repo stays the source of truth, and `mac doctor` checks every day that the Mac still matches it.
+way (Brewfile, `defaults write`, a dotfile), verifies it, logs it in `CHANGELOG.md` with the reason, commits and pushes.
+What this adds is a record: the repo is the source of truth for your own changes, and `mac doctor` checks every day that
+the Mac still matches it.
 
 ## How it works
 

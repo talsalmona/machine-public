@@ -1,0 +1,5 @@
+#!/bin/zsh
+# Block commits that contain secrets. Enabled by scripts/link.sh (git config core.hooksPath hooks).
+GL=$(command -v gitleaks || echo /opt/homebrew/bin/gitleaks)
+[ -x "$GL" ] || { echo "pre-commit: gitleaks is missing (brew bundle --file ~/machine/Brewfile). Commit blocked."; exit 1; }
+exec "$GL" git --pre-commit --staged --redact --no-banner

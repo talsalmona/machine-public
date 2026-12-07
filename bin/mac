@@ -1,0 +1,77 @@
+#!/bin/zsh
+# mac: manage this Mac (~/machine).
+#   mac                      Claude Code session in ~/machine
+#   mac -c | "prompt" ...    anything not a subcommand is passed to claude
+#   mac update               update everything
+#   mac theme [name]         switch theme everywhere (no name: pick one)
+#   mac settings             re-apply macos.sh
+#   mac link                 re-link dotfiles
+#   mac log                  show recent changes
+#   mac doctor [--full]      check this Mac against ~/machine (--full: also pending macOS updates)
+#   mac load [--deep]        why is the Mac slow: CPU, memory, swap, disk, heat (--deep: what fills the disk)
+#   mac help
+set -u
+M=~/machine
+STATE=~/.config/mac
+[ -z "${HOMEBREW_PREFIX:-}" ] && eval "$(/opt/homebrew/bin/brew shellenv)"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin:$PATH"
+
+say() { print -P "%F{cyan}==>%f %B$*%b"; }
+
+cmd_update() {
+  say "Pull ~/machine";         git -C $M pull -q --ff-only || true
+  say "Re-link dotfiles";       $M/scripts/link.sh >/dev/null
+  say "Homebrew";               brew update -q && brew bundle --file $M/Brewfile -q && brew upgrade && brew cleanup -q
+  say "Rust";                   rustup update 2>&1 | grep -E 'updated|unchanged' || true
+  say "Node LTS";               eval "$(fnm env)"; fnm install --lts >/dev/null 2>&1 && fnm default lts-latest && node -v
+  say "Python (uv)";            uv python upgrade 2>/dev/null || uv python install --default
+  say "Claude Code";            claude update 2>&1 | tail -1
+  say "macOS updates available"; softwareupdate -l 2>&1 | grep -E '^\s*\*' || echo "none"
+  say "Done"
+}
+
+cmd_theme() {
+  local name="${1:-}"
+  if [ -z "$name" ]; then
+    name=$(ls $M/themes | sed 's/\.theme$//' | fzf --prompt="theme> " --height=40% --reverse) || return
+  fi
+  local f=$M/themes/$name.theme
+  [ -f "$f" ] || { echo "no theme '$name'. Available: $(ls $M/themes | sed 's/\.theme$//' | tr '\n' ' ')"; return 1; }
+  local appearance ghostty bat bg fg muted accent
+  source "$f"
+  mkdir -p $STATE/theme
+  print -r -- "theme = $ghostty" > $STATE/theme/ghostty
+  cat > $STATE/theme/tmux.conf <<T
+set -g status-style "bg=$bg,fg=$fg"
+set -g status-left "#[bg=$accent,fg=$bg,bold] #S #[default] "
+set -g status-right "#[fg=$muted]%H:%M "
+setw -g window-status-current-style "fg=$accent,bold"
+setw -g window-status-style "fg=$muted"
+set -g pane-active-border-style "fg=$accent"
+set -g pane-border-style "fg=$muted"
+set -g message-style "bg=$accent,fg=$bg"
+T
+  cat > $STATE/theme/env.zsh <<T
+export BAT_THEME="$bat"
+export FZF_DEFAULT_OPTS="--color=bg+:-1,bg:-1,fg:$fg,hl:$accent,fg+:$fg,hl+:$accent,pointer:$accent,prompt:$accent,info:$muted,border:$muted"
+T
+  print -r -- "$name" > $STATE/current-theme
+  # macOS light/dark (Claude Code theme is "auto", so it follows)
+  local dark=false; [ "$appearance" = dark ] && dark=true
+  osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $dark" >/dev/null 2>&1
+  command -v tmux >/dev/null && tmux info >/dev/null 2>&1 && tmux source-file ~/.tmux.conf
+  say "Theme: $name ($appearance). New shells pick it up; in open Ghostty windows press ⌘⇧, to reload."
+}
+
+
+case "${1:-}" in
+  update)   cmd_update ;;
+  theme)    shift; cmd_theme "${1:-}" ;;
+  settings) $M/macos.sh ;;
+  link)     $M/scripts/link.sh ;;
+  log)      tail -${2:-30} $M/CHANGELOG.md ;;
+  doctor)   shift; $M/scripts/doctor.sh "$@" ;;
+  load)     shift; python3 $M/scripts/load.py "$@" ;;
+  help|-h|--help) sed -n '2,12p' $0 | sed 's/^# \{0,1\}//' ;;
+  *)        cd $M && git pull -q --ff-only 2>/dev/null; exec claude "$@" ;;
+esac

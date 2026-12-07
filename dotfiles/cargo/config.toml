@@ -1,0 +1,17 @@
+# Global cargo config (linked to ~/.cargo/config.toml by scripts/link.sh).
+# Values here win over a project's own Cargo.toml; a project's .cargo/config.toml wins over this file.
+[build]
+# Cap parallel jobs per build at half the cores (5 on a 10-core Mac; adjust to yours). By default every build uses all cores, so two or three
+# builds at once (several Claude sessions) ask for 20 to 30 and the whole Mac stalls. A lone build gets slower.
+# Override for one build: `cargo build -j 10` or CARGO_BUILD_JOBS=10.
+jobs = 5
+# Shared compile cache: a dependency compiled in one checkout is reused in every other one.
+# Absolute path, because not every shell has Homebrew on PATH. Cache: ~/Library/Caches/Mozilla.sccache (10 GB cap).
+# Not cached: your own workspace crates in dev builds (incremental), binaries and proc-macros.
+# Turn off for one build: RUSTC_WRAPPER= cargo build. Stats: sccache --show-stats.
+rustc-wrapper = "/opt/homebrew/bin/sccache"
+
+[profile.dev]
+# Line numbers in backtraces, but no variable info for a debugger: faster linking, smaller target/ folders.
+# For a debugger session: CARGO_PROFILE_DEV_DEBUG=full cargo build.
+debug = "line-tables-only"

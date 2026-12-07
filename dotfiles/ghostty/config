@@ -1,0 +1,11 @@
+font-size = 14
+window-padding-x = 8
+window-padding-y = 6
+macos-option-as-alt = true
+shell-integration-features = no-cursor,sudo,title
+copy-on-select = clipboard
+confirm-close-surface = false
+quit-after-last-window-closed = true
+scrollback-limit = 100000000
+keybind = shift+enter=text:\x1b\r
+config-file = ?~/.config/mac/theme/ghostty

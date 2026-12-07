@@ -1,0 +1,7 @@
+appearance=dark
+ghostty="Gruvbox Dark"
+bat="gruvbox-dark"
+bg=#282828
+fg=#ebdbb2
+muted=#928374
+accent=#fabd2f

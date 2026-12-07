@@ -1,0 +1,21 @@
+# machine.local: this Mac's own values. Git ignores it (*.local), so it never reaches GitHub.
+# cp machine.local.example machine.local, then edit. Sourced by mac doctor, macos.sh, toolchains.sh.
+
+# Repos cloned into ~/projects (owner/name). mac doctor checks each one is there.
+PROJECTS=(you/dotfiles-notes you/side-project)
+
+# Apps that don't come from a Brewfile cask (installed by scripts/install-apps.sh), as named in /Applications.
+EXTRA_APPS=()
+
+# Extra launchd labels you expect (regex), e.g. '^(com\.you\.|com\.vendor\.)'. Empty = none.
+KNOWN_AGENTS_EXTRA=''
+
+# Apps pinned in the Dock, in order (macos.sh uses dockutil). Everything else is removed.
+DOCK_APPS=(Ghostty "Google Chrome")
+
+# Google accounts that should each have a signed-in Chrome profile (scripts/chrome-profiles.sh, mac doctor).
+CHROME_ACCOUNTS=()
+
+# Optional cloud sign-ins mac doctor checks. Leave empty to skip.
+GCLOUD_PROJECT=''
+AWS_PROFILE_CHECK=''

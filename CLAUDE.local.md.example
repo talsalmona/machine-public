@@ -1,0 +1,11 @@
+<!-- CLAUDE.local.md: facts about this Mac and your projects, for Claude only. Git ignores it.
+     cp CLAUDE.local.md.example CLAUDE.local.md, then edit. CLAUDE.md imports it. -->
+## Machine
+- MacBook Pro, Apple M-series: N cores, N GB RAM. macOS 26
+- Dev stack: Node.js, Python, Rust. Terminal: Ghostty + tmux. Browser: Chrome. No GUI editor.
+
+## Decisions
+- (Anything Claude should not suggest again, with the date: e.g. "No Time Machine, code lives on GitHub (2026-01-01)")
+
+## Projects (~/projects)
+- **side-project**: what it is, how to run it, where its toolchain comes from.

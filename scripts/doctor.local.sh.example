@@ -1,0 +1,4 @@
+# doctor.local.sh: personal checks for mac doctor (git-ignored as scripts/doctor.local.sh, sourced at the end).
+# Use the same helpers as doctor.sh: sec "Title", check <fail|warn> "label" "fix hint" command...
+sec "My stuff"
+check warn "home server answers" "is the VPN on?" curl -fsS --max-time 3 -o /dev/null https://home.example.org

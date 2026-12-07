@@ -1,0 +1,25 @@
+[credential "https://github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper = 
+	helper = !/opt/homebrew/bin/gh auth git-credential
+[init]
+	defaultBranch = main
+[pull]
+	rebase = true
+[push]
+	autoSetupRemote = true
+[core]
+	editor = vim
+# Your name and email live outside the repo:
+#   git config --file ~/.gitconfig.local user.name "Your Name"
+#   git config --file ~/.gitconfig.local user.email you@example.com
+[include]
+	path = ~/.gitconfig.local
+# Any repo with a GitHub remote: commit as your GitHub no-reply address (GitHub blocks pushes that expose a
+# private email). Put it in ~/.gitconfig-github.local:  git config --file ~/.gitconfig-github.local user.email ID+you@users.noreply.github.com
+[includeIf "hasconfig:remote.*.url:https://github.com/**"]
+	path = ~/.gitconfig-github.local
+[includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
+	path = ~/.gitconfig-github.local
